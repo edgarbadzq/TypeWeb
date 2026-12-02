@@ -8,13 +8,14 @@ const port = process.env.PORT || 3000;
 
 // ==================== НАСТРОЙКИ ====================
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'typeweb2026';
+const ADMIN_PATH = '/admin-f438de4893-ss3'; // Секретный путь
 
 // Middleware
 app.use(helmet());
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Rate limit
+// Rate limit (100 запросов за 15 минут)
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100
@@ -31,8 +32,8 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Админ-панель
-app.get('/admin', (req, res) => {
+// Секретная админ-панель
+app.get(ADMIN_PATH, (req, res) => {
     res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
@@ -62,7 +63,7 @@ app.get('/api/copyright', (req, res) => {
     }
 });
 
-// Принять заявку (публичный эндпоинт)
+// Принять заявку
 app.post('/api/orders', (req, res) => {
     const { name, phone, project } = req.body;
     if (!name || !phone) {
@@ -105,4 +106,5 @@ app.delete('/api/orders/:id', checkAdmin, (req, res) => {
 // ==================== ЗАПУСК ====================
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
+    console.log(`Админка доступна по адресу: http://localhost:${port}${ADMIN_PATH}`);
 });
