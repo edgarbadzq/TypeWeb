@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'ВСТАВЬТЕ_СЮДА_ВАШУ_ССЫЛКУ_ИЗ_GOOGLE';
+const GOOGLE_SCRIPT_URL = 'ВСТАВЬТЕ_СЮДА_ССЫЛКУ_КОТОРАЯ_ЗАКАНЧИВАЕТСЯ_НА_EXEC';
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -11,7 +11,6 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     messageDiv.textContent = '⏳ Отправка заявки...';
     messageDiv.className = 'message';
 
-    // Формируем данные в стандартном формате формы
     const formData = new URLSearchParams();
     formData.append('name', name);
     formData.append('phone', phone);
