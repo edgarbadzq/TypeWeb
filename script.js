@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNAYQa3e-CGUe8bTB4bGUTQYstmPVi4WQvvvBaBgDiBlxa35AQp_8YFU-pJOzIgKaV/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-yEHAQ-Qf0_ph1GILDXlGZos1RWWZdaK1b4iAoe6vtKUQ1cgcCJhWDHMBdXlJxFc3/exec';
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
