@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'ВСТАВЬТЕ_СЮДА_ССЫЛКУ_КОТОРАЯ_ЗАКАНЧИВАЕТСЯ_НА_EXEC';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNAYQa3e-CGUe8bTB4bGUTQYstmPVi4WQvvvBaBgDiBlxa35AQp_8YFU-pJOzIgKaV/exec';
 
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
