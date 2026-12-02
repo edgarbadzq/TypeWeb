@@ -54,14 +54,9 @@
             <h2>Оставить <span class="gradient-text">заявку</span></h2>
             <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p>
             
-            <!-- Скрытое окно для фоновой отправки без перехода на чужой сайт -->
-            <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+            <iframe name="google_frame" style="display:none;"></iframe>
             
-            <form id="orderForm" action="https://web3forms.com" method="POST" target="hidden_iframe">
-                <input type="hidden" name="access_key" value="f157043f-c9e8-4712-8d3f-0d91ab24733e">
-                <input type="hidden" name="subject" value="New Order TypeWeb">
-                <input type="hidden" name="from_name" value="TypeWeb Site">
-                
+            <form id="orderForm" action="СЮДА_ВСТАВИТЬ_ССЫЛКУ" method="POST" target="google_frame">
                 <div class="input-group">
                     <input type="text" name="name" placeholder="Ваше имя" required>
                 </div>
@@ -69,7 +64,7 @@
                     <input type="text" name="contact" placeholder="Telegram, VK, телефон или email" required>
                 </div>
                 <div class="input-group">
-                    <textarea name="message" placeholder="Опишите ваш проект" rows="4" required></textarea>
+                    <textarea name="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
                 </div>
                 <button type="submit" class="btn-main">Отправить заявку</button>
             </form>
@@ -91,7 +86,7 @@
                 messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
                 messageDiv.className = 'message success';
                 document.getElementById('orderForm').reset();
-            }, 1200);
+            }, 1500);
         });
     </script>
 </body>
