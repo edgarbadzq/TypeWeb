@@ -3,37 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TypeWeb — Заказать сайт</title>
+    <title>TypeWeb — Создание сайтов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <div class="logo">TypeWeb</div>
+        <div class="logo">Type<span>Web</span></div>
         <nav>
             <a href="#services">Услуги</a>
-            <a href="#order">Заказать</a>
-            <a href="/admin">Админка</a>
+            <a href="#order" class="nav-btn">Заказать</a>
         </nav>
     </header>
 
     <section class="hero">
-        <h1>Создаем сайты, которые приносят прибыль</h1>
-        <p>Быстро, качественно, с гарантией. Оставьте заявку — обсудим ваш проект!</p>
-        <a href="#order" class="btn">Оставить заявку</a>
+        <div class="hero-content">
+            <div class="badge">🚀 Веб-студия нового поколения</div>
+            <h1>Создаем <span class="gradient-text">сайты</span>, которые приносят прибыль</h1>
+            <p>Быстро, качественно, с гарантией. Оставьте заявку — обсудим ваш проект!</p>
+            <a href="#order" class="btn-main">Оставить заявку</a>
+        </div>
+        <div class="hero-bg"></div>
     </section>
 
     <section id="services" class="services">
-        <h2>Наши услуги</h2>
+        <h2>Наши <span class="gradient-text">услуги</span></h2>
         <div class="service-grid">
             <div class="service-card">
+                <div class="icon">🎯</div>
                 <h3>Лендинг</h3>
                 <p>Одностраничный сайт для продажи товаров или услуг.</p>
             </div>
             <div class="service-card">
+                <div class="icon">🏢</div>
                 <h3>Корпоративный сайт</h3>
                 <p>Многостраничный сайт для вашей компании.</p>
             </div>
             <div class="service-card">
+                <div class="icon">🛒</div>
                 <h3>Интернет-магазин</h3>
                 <p>Полноценный магазин с корзиной и оплатой.</p>
             </div>
@@ -41,14 +50,23 @@
     </section>
 
     <section id="order" class="order">
-        <h2>Заказать сайт</h2>
-        <form id="orderForm">
-            <input type="text" id="name" placeholder="Ваше имя" required>
-            <input type="text" id="phone" placeholder="Контакт (Telegram, VK, телефон или email)" required>
-            <textarea id="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
-            <button type="submit" class="btn">Отправить заявку</button>
-        </form>
-        <div id="message" class="message"></div>
+        <div class="order-container">
+            <h2>Оставить <span class="gradient-text">заявку</span></h2>
+            <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p>
+            <form id="orderForm">
+                <div class="input-group">
+                    <input type="text" id="name" placeholder="Ваше имя" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="phone" placeholder="Telegram, VK, телефон или email" required>
+                </div>
+                <div class="input-group">
+                    <textarea id="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn-main">Отправить заявку</button>
+            </form>
+            <div id="message" class="message"></div>
+        </div>
     </section>
 
     <footer>
