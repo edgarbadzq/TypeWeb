@@ -1,6 +1,6 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwFD9jIEgWybJGwfV8o5LaaftyJBkhZK4WoeoScMsGG-jvedBtbTXlC-35tcUitwlYo/exec';
+const ACCESS_KEY = 'f157043f-c9e8-4712-8d3f-0d91ab24733e';
 
-document.getElementById('orderForm').addEventListener('submit', function(e) {
+document.getElementById('orderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
     const name = document.getElementById('name').value;
@@ -11,26 +11,33 @@ document.getElementById('orderForm').addEventListener('submit', function(e) {
     messageDiv.textContent = '⏳ Отправка заявки...';
     messageDiv.className = 'message';
 
-    const formData = new URLSearchParams();
-    formData.append('name', name);
-    formData.append('phone', phone);
-    formData.append('project', project);
+    try {
+        const response = await fetch('https://web3forms.com', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                access_key: ACCESS_KEY,
+                subject: 'Новая заявка с сайта TypeWeb',
+                Имя: name,
+                Контакты: phone,
+                Проект: project
+            })
+        });
 
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: formData.toString()
-    })
-    .then(() => {
-        messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
-        messageDiv.className = 'message success';
-        document.getElementById('orderForm').reset();
-    })
-    .catch((error) => {
-        messageDiv.textContent = '❌ Ошибка: ' + error.message;
+        const result = await response.json();
+        if (result.success) {
+            messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
+            messageDiv.className = 'message success';
+            document.getElementById('orderForm').reset();
+        } else {
+            messageDiv.textContent = '❌ Ошибка отправки: ' + result.message;
+            messageDiv.className = 'message error';
+        }
+    } catch (error) {
+        messageDiv.textContent = '❌ Ошибка соединения.';
         messageDiv.className = 'message error';
-    });
+    }
 });
