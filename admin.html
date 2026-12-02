@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeWeb — Админ-панель</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0f172a; color: #e2e8f0; padding: 30px; }
+        h1 { color: #38bdf8; margin-bottom: 20px; }
+
+        #loginBox {
+            max-width: 400px; margin: 100px auto; background: #1e293b;
+            padding: 40px; border-radius: 12px; text-align: center;
+        }
+        #loginBox h2 { color: #38bdf8; margin-bottom: 20px; }
+        #loginBox input {
+            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px;
+            border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px;
+        }
+        #loginBox button {
+            width: 100%; padding: 12px; background: #38bdf8; color: #0f172a;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+        #loginBox button:hover { background: #0ea5e9; }
+        .error { color: #f87171; margin-top: 10px; }
+
+        #adminPanel { display: none; }
+        table { width: 100%; border-collapse: collapse; background-color: #1e293b; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background-color: #0ea5e9; color: #0f172a; }
+        tr:hover { background-color: #334155; }
+        .delete-btn { background-color: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .empty { text-align: center; padding: 40px; color: #64748b; }
+        .logout { margin-bottom: 20px; }
+        .logout button { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="loginBox">
+        <h2>🔐 Вход в админ-панель</h2>
+        <input type="password" id="passwordInput" placeholder="Введите пароль" />
+        <button onclick="login()">Войти</button>
+        <div id="loginError" class="error"></div>
+    </div>
+
+    <div id="adminPanel">
+        <div class="logout">
+            <button onclick="logout()">Выйти</button>
+        </div>
+        <h1>📋 Заявки TypeWeb</h1>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Имя</th><th>Контакт</th><th>Проект</th><th>Дата</th><th>Действие</th></tr>
+            </thead>
+            <tbody id="ordersTable">
+                <tr><td colspan="6" class="empty">Загрузка...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let password = '';
+
+        function login() {
+            const input = document.getElementById('passwordInput').value;
+            if (!input) {
+                document.getElementById('loginError').textContent = 'Введите пароль';
+                return;
+            }
+            fetch('/api/orders?password=' + encodeURIComponent(input))
+                .then(res => {
+                    if (res.ok) {
+                        password = input;
+                        document.getElementById('loginBox').style.display = 'none';
+                        document.getElementById('adminPanel').style.display = 'block';
+                        loadOrders();
+                    } else {
+                        document.getElementById('loginError').textContent = 'Неверный пароль';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('loginError').textContent = 'Ошибка соединения';
+                });
+        }
+
+        function logout() {
+            password = '';
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders?password=' + encodeURIComponent(password));
+                if (!response.ok) throw new Error('Auth');
+                const data = await response.json();
+                const tbody = document.getElementById('ordersTable');
+                if (data.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty">Заявок пока нет</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.orders.map(order => `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td>${order.name}</td>
+                        <td>${order.phone}</td>
+                        <td>${order.project}</td>
+                        <td>${order.date}</td>
+                        <td><button class="delete-btn" onclick="deleteOrder(${order.id})">Удалить</button></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                document.getElementById('ordersTable').innerHTML = '<tr><td colspan="6" class="empty">Ошибка доступа</td></tr>';
+            }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm('Удалить заявку?')) return;
+            await fetch(`/api/orders/${id}?password=${encodeURIComponent(password)}`, { method: 'DELETE' });
+            loadOrders();
+        }
+    </script>
+</body>
+</html>
