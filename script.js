@@ -8,25 +8,27 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     const project = document.getElementById('project').value;
     const messageDiv = document.getElementById('message');
 
-    // Показываем статус отправки
     messageDiv.textContent = '⏳ Отправка заявки...';
     messageDiv.className = 'message';
+
+    // Формируем данные в стандартном формате формы
+    const formData = new URLSearchParams();
+    formData.append('name', name);
+    formData.append('phone', phone);
+    formData.append('project', project);
 
     try {
         await fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
-            mode: 'no-cors', // Необходимо для отправки в Google Apps Script без ошибок браузера
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, phone, project })
+            mode: 'no-cors',
+            body: formData
         });
 
-        // При mode: 'no-cors' браузер не читает ответ, но если запрос прошел без сетевой ошибки — данные доставлены
         messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
         messageDiv.className = 'message success';
         document.getElementById('orderForm').reset();
-
     } catch (error) {
-        messageDiv.textContent = '❌ Ошибка соединения. Проверьте интернет и попробуйте снова.';
+        messageDiv.textContent = '❌ Ошибка соединения.';
         messageDiv.className = 'message error';
     }
 });
