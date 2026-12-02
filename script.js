@@ -1,6 +1,6 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-yEHAQ-Qf0_ph1GILDXlGZos1RWWZdaK1b4iAoe6vtKUQ1cgcCJhWDHMBdXlJxFc3/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwFD9jIEgWybJGwfV8o5LaaftyJBkhZK4WoeoScMsGG-jvedBtbTXlC-35tcUitwlYo/exec';
 
-document.getElementById('orderForm').addEventListener('submit', async function(e) {
+document.getElementById('orderForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
     const name = document.getElementById('name').value;
@@ -16,18 +16,21 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
     formData.append('phone', phone);
     formData.append('project', project);
 
-    try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: formData
-        });
-
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: formData.toString()
+    })
+    .then(() => {
         messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
         messageDiv.className = 'message success';
         document.getElementById('orderForm').reset();
-    } catch (error) {
-        messageDiv.textContent = '❌ Ошибка соединения.';
+    })
+    .catch((error) => {
+        messageDiv.textContent = '❌ Ошибка: ' + error.message;
         messageDiv.className = 'message error';
-    }
+    });
 });
