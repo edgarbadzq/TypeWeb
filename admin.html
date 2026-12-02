@@ -1,110 +1,29 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TypeWeb — Админ-панель</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
-        #loginBox { background: #1e293b; padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; }
-        h2 { margin-bottom: 20px; color: #38bdf8; }
-        input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; }
-        button { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .error { color: #f87171; margin-top: 10px; }
-        #adminPanel { display: none; width: 100%; max-width: 1000px; padding: 20px; }
-        table { width: 100%; border-collapse: collapse; background: #1e293b; margin-top: 20px; }
-        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #334155; }
-        th { background: #0ea5e9; color: #0f172a; }
-        .delete-btn { background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
-    </style>
-</head>
-<body>
+// Принять заявку
+app.post('/api/orders', (req, res) => {
+    const { name, phone, project } = req.body;
+    if (!name || !phone) {
+        return res.status(400).json({ error: 'Имя и контакт обязательны' });
+    }
+    const newOrder = {
+        id: orders.length + 1,
+        name,
+        phone,
+        project: project || 'Не указан',
+        date: new Date().toLocaleString('ru-RU')
+    };
+    orders.push(newOrder);
+    console.log('Новая заявка:', newOrder);
+    res.json({ success: true, message: 'Заявка принята!' });
+});
 
-    <!-- Форма входа -->
-    <div id="loginBox">
-        <h2> Вход в админку</h2>
-        <input type="password" id="passwordInput" placeholder="Введите пароль" />
-        <button onclick="login()">Войти</button>
-        <div id="loginError" class="error"></div>
-    </div>
+// Получить все заявки (БЕЗ ПАРОЛЯ)
+app.get('/api/orders', (req, res) => {
+    res.json({ count: orders.length, orders: orders });
+});
 
-    <!-- Панель заявок -->
-    <div id="adminPanel">
-        <h1>📋 Заявки</h1>
-        <button onclick="logout()" style="background: #ef4444; color: white; padding: 10px; margin-bottom: 20px; border: none; border-radius: 8px; cursor: pointer;">Выйти</button>
-        <table>
-            <thead>
-                <tr><th>ID</th><th>Имя</th><th>Контакт</th><th>Проект</th><th>Дата</th><th>Действие</th></tr>
-            </thead>
-            <tbody id="ordersTable">
-                <tr><td colspan="6" style="text-align:center;">Загрузка...</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <script>
-        let password = '';
-
-        function login() {
-            const input = document.getElementById('passwordInput').value;
-            const errorDiv = document.getElementById('loginError');
-            
-            if (!input) {
-                errorDiv.textContent = 'Введите пароль';
-                return;
-            }
-
-            fetch('/api/orders?password=' + encodeURIComponent(input))
-                .then(res => {
-                    if (res.ok) {
-                        password = input;
-                        document.getElementById('loginBox').style.display = 'none';
-                        document.getElementById('adminPanel').style.display = 'block';
-                        loadOrders();
-                    } else {
-                        errorDiv.textContent = 'Неверный пароль';
-                    }
-                })
-                .catch(() => {
-                    errorDiv.textContent = 'Ошибка соединения';
-                });
-        }
-
-        function logout() {
-            password = '';
-            document.getElementById('loginBox').style.display = 'block';
-            document.getElementById('adminPanel').style.display = 'none';
-            document.getElementById('passwordInput').value = '';
-        }
-
-        function loadOrders() {
-            fetch('/api/orders?password=' + encodeURIComponent(password))
-                .then(res => res.json())
-                .then(data => {
-                    const tbody = document.getElementById('ordersTable');
-                    if (data.orders.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Заявок пока нет</td></tr>';
-                        return;
-                    }
-                    tbody.innerHTML = data.orders.map(order => `
-                        <tr>
-                            <td>${order.id}</td>
-                            <td>${order.name}</td>
-                            <td>${order.phone}</td>
-                            <td>${order.project}</td>
-                            <td>${order.date}</td>
-                            <td><button class="delete-btn" onclick="deleteOrder(${order.id})">Удалить</button></td>
-                        </tr>
-                    `).join('');
-                });
-        }
-
-        function deleteOrder(id) {
-            if (!confirm('Удалить заявку?')) return;
-            fetch(`/api/orders/${id}?password=${encodeURIComponent(password)}`, { method: 'DELETE' })
-                .then(() => loadOrders());
-        }
-    </script>
-</body>
-</html>
+// Удалить заявку (БЕЗ ПАРОЛЯ)
+app.delete('/api/orders/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    orders = orders.filter(o => o.id !== id);
+    res.json({ success: true });
+});
