@@ -6,12 +6,15 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
+// ==================== НАСТРОЙКИ ====================
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'typeweb2026';
+
 // Middleware
 app.use(helmet());
 app.use(express.json());
-app.use(express.static(__dirname)); // Раздача HTML, CSS, JS
+app.use(express.static(__dirname));
 
-// Rate limit (100 запросов за 15 минут)
+// Rate limit
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100
@@ -21,7 +24,7 @@ app.use(limiter);
 // Хранилище заявок (в памяти)
 let orders = [];
 
-// ==================== ЭНДПОИНТЫ ====================
+// ==================== СТРАНИЦЫ ====================
 
 // Главная страница (лендинг)
 app.get('/', (req, res) => {
@@ -33,7 +36,9 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-// API: проверка работы сервера
+// ==================== API ====================
+
+// Проверка работы сервера
 app.get('/api/products', (req, res) => {
     res.json({
         status: 'ok',
@@ -46,7 +51,7 @@ app.get('/api/products', (req, res) => {
     });
 });
 
-// API: информация о компании
+// Информация о компании
 app.get('/api/copyright', (req, res) => {
     try {
         const companyName = process.env.COMPANY_NAME || 'TypeWeb';
@@ -57,11 +62,11 @@ app.get('/api/copyright', (req, res) => {
     }
 });
 
-// API: принять заявку
+// Принять заявку (публичный эндпоинт)
 app.post('/api/orders', (req, res) => {
     const { name, phone, project } = req.body;
     if (!name || !phone) {
-        return res.status(400).json({ error: 'Имя и телефон обязательны' });
+        return res.status(400).json({ error: 'Имя и контакт обязательны' });
     }
     const newOrder = {
         id: orders.length + 1,
@@ -75,19 +80,29 @@ app.post('/api/orders', (req, res) => {
     res.json({ success: true, message: 'Заявка принята!' });
 });
 
-// API: получить все заявки
-app.get('/api/orders', (req, res) => {
+// Проверка пароля админа
+function checkAdmin(req, res, next) {
+    const password = req.query.password || req.headers['x-admin-password'];
+    if (password === ADMIN_PASSWORD) {
+        next();
+    } else {
+        res.status(401).json({ error: 'Доступ запрещен. Введите пароль.' });
+    }
+}
+
+// Получить все заявки (только с паролем)
+app.get('/api/orders', checkAdmin, (req, res) => {
     res.json({ count: orders.length, orders: orders });
 });
 
-// API: удалить заявку
-app.delete('/api/orders/:id', (req, res) => {
+// Удалить заявку (только с паролем)
+app.delete('/api/orders/:id', checkAdmin, (req, res) => {
     const id = parseInt(req.params.id);
     orders = orders.filter(o => o.id !== id);
     res.json({ success: true });
 });
 
-// Запуск
+// ==================== ЗАПУСК ====================
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
 });
