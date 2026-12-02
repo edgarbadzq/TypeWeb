@@ -53,26 +53,26 @@
         <div class="order-container">
             <h2>Оставить <span class="gradient-text">заявку</span></h2>
             <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p>
-            <form id="orderForm">
+            <form action="https://web3forms.com" method="POST">
+                <input type="hidden" name="access_key" value="f157043f-c9e8-4712-8d3f-0d91ab24733e">
+                <input type="hidden" name="subject" value="Новая заявка с сайта TypeWeb">
+                
                 <div class="input-group">
-                    <input type="text" id="name" placeholder="Ваше имя" required>
+                    <input type="text" name="Имя" placeholder="Ваше имя" required>
                 </div>
                 <div class="input-group">
-                    <input type="text" id="phone" placeholder="Telegram, VK, телефон или email" required>
+                    <input type="text" name="Контакты" placeholder="Telegram, VK, телефон или email" required>
                 </div>
                 <div class="input-group">
-                    <textarea id="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
+                    <textarea name="Проект" placeholder="Опишите ваш проект" rows="4" required></textarea>
                 </div>
                 <button type="submit" class="btn-main">Отправить заявку</button>
             </form>
-            <div id="message" class="message"></div>
         </div>
     </section>
 
     <footer>
         <p>&copy; 2026 TypeWeb. Все права защищены.</p>
     </footer>
-
-    <script src="script.js"></script>
 </body>
 </html>
