@@ -6,16 +6,27 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// ВАЖНО: отключаем Content Security Policy, чтобы Formspree не блокировался
-app.use(helmet({ contentSecurityPolicy: false }));
+// === Настройка Helmet (безопасно + Formspree) ===
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+                "form-action": ["'self'", "https://formspree.io"],
+                "connect-src": ["'self'", "https://formspree.io"],
+                "script-src": ["'self'", "'unsafe-inline'"],
+            },
+        },
+    })
+);
 
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Rate limit
+// Rate limit (защита от DDoS и спама)
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100
+    windowMs: 15 * 60 * 1000, // 15 минут
+    max: 100 // 100 запросов с одного IP
 });
 app.use(limiter);
 
