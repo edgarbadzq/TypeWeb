@@ -6,21 +6,8 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// === Настройка Helmet ===
-app.use(
-    helmet({
-        contentSecurityPolicy: {
-            directives: {
-                ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-                "script-src": ["'self'", "'unsafe-inline'", "https://www.google.com", "https://www.gstatic.com"],
-                "frame-src": ["'self'", "https://www.google.com"],
-                "connect-src": ["'self'", "https://formspree.io", "https://www.google.com"],
-                "form-action": ["'self'", "https://formspree.io"],
-                "img-src": ["'self'", "data:", "https://www.gstatic.com"],
-            },
-        },
-    })
-);
+// ВАЖНО: отключаем Content Security Policy, чтобы Formspree не блокировался
+app.use(helmet({ contentSecurityPolicy: false }));
 
 app.use(express.json());
 app.use(express.static(__dirname));
