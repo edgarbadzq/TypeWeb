@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TypeWeb — Создание сайтов</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +17,7 @@
 
     <section class="hero">
         <div class="hero-content">
-            <div class="badge"> Веб-студия нового поколения</div>
+            <div class="badge">🚀 Веб-студия нового поколения</div>
             <h1>Создаем <span class="gradient-text">сайты</span>, которые приносят прибыль</h1>
             <p>Быстро, качественно, с гарантией. Оставьте заявку — обсудим ваш проект!</p>
             <a href="#order" class="btn-main">Оставить заявку</a>
@@ -32,17 +29,17 @@
         <h2>Наши <span class="gradient-text">услуги</span></h2>
         <div class="service-grid">
             <div class="service-card">
-                <div class="icon"></div>
+                <div class="icon">🎯</div>
                 <h3>Лендинг</h3>
                 <p>Одностраничный сайт для продажи товаров или услуг.</p>
             </div>
             <div class="service-card">
-                <div class="icon"></div>
+                <div class="icon">🏢</div>
                 <h3>Корпоративный сайт</h3>
                 <p>Многостраничный сайт для вашей компании.</p>
             </div>
             <div class="service-card">
-                <div class="icon"></div>
+                <div class="icon">🛒</div>
                 <h3>Интернет-магазин</h3>
                 <p>Полноценный магазин с корзиной и оплатой.</p>
             </div>
@@ -52,21 +49,19 @@
     <section id="order" class="order">
         <div class="order-container">
             <h2>Оставить <span class="gradient-text">заявку</span></h2>
-            <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p>
-            
-            <iframe name="google_frame" style="display:none;"></iframe>
-            
-            <form id="orderForm" action="https://script.google.com/macros/s/AKfycby3FCBNbSTK-1YfM2Ndh8jPcs5DHUSIDKGEydXD9wKo4TwX1smFwvJvc0KTqAwI-VDZAQ/exec" method="POST" target="google_frame">
-                <div class="input-group">
-    <input type="text" name="name" placeholder="Ваше имя" required>
-</div>
-<div class="input-group">
-    <input type="text" name="contact" placeholder="Telegram, VK, телефон или email" required>
-</div>
-<div class="input-group">
-    <textarea name="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
-</div>
+            <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p> 
 
+            <!-- Замените action на вашу ссылку из Google Apps Script -->
+            <form id="orderForm" action="https://formspree.io/f/xljnreya" method="POST">
+                <div class="input-group">
+                    <input type="text" name="name" placeholder="Ваше имя" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" name="contact" placeholder="Telegram, VK, телефон или email" required>
+                </div>
+                <div class="input-group">
+                    <textarea name="project" placeholder="Опишите ваш проект" rows="4" required></textarea>
+                </div>
                 <button type="submit" class="btn-main">Отправить заявку</button>
             </form>
             <div id="message" class="message"></div>
@@ -78,17 +73,32 @@
     </footer>
 
     <script>
-        document.getElementById('orderForm').addEventListener('submit', function() {
-            const messageDiv = document.getElementById('message');
-            messageDiv.textContent = '⏳ Отправка заявки...';
-            messageDiv.className = 'message';
+    document.getElementById('orderForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const messageDiv = document.getElementById('message');
+        const data = new FormData(form);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: data,
+                headers: { 'Accept': 'application/json' }
+            });
             
-            setTimeout(() => {
+            if (response.ok) {
                 messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
                 messageDiv.className = 'message success';
-                document.getElementById('orderForm').reset();
-            }, 1500);
-        });
-    </script>
+                form.reset();
+            } else {
+                messageDiv.textContent = '❌ Ошибка отправки. Попробуйте позже.';
+                messageDiv.className = 'message error';
+            }
+        } catch (error) {
+            messageDiv.textContent = '❌ Ошибка соединения.';
+            messageDiv.className = 'message error';
+        }
+    });
+</script>
 </body>
 </html>
