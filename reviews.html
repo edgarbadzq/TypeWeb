@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отзывы клиентов — TypeWeb</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo" style="text-decoration: none; color: inherit;">Type<span>Web</span></a>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/services">Услуги и цены</a>
+            <a href="/reviews" style="color: #38bdf8;">Отзывы</a>
+            <a href="/#order" class="nav-btn">Заказать</a>
+        </nav>
+    </header>
+
+    <section class="page-header">
+        <div class="hero-bg"></div>
+        <div class="badge">100% реальные заказчики</div>
+        <h1>Отзывы <span class="gradient-text">клиентов</span></h1>
+        <p>Оставить отзыв могут только реальные клиенты по одноразовому коду заказа, который выдается после сдачи и оплаты сайта.</p>
+    </section>
+
+    <section class="reviews-section">
+        <!-- Сюда загружаются отзывы -->
+        <div id="reviewsList" class="reviews-grid">
+            <p style="color: #94a3b8; text-align: center; grid-column: 1 / -1;">Загрузка отзывов...</p>
+        </div>
+
+        <!-- Форма добавления отзыва -->
+        <div class="order-container" style="margin: 0 auto;">
+            <h2 style="font-size: 32px;">Оставить отзыв</h2>
+            <p class="subtitle">Введите одноразовый код, который вы получили после завершения проекта</p>
+
+            <form id="reviewForm">
+                <div class="input-group">
+                    <input type="text" id="revCode" placeholder="Код заказа (например: TW-4815)" required style="border-color: rgba(56, 189, 248, 0.4);">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="revName" placeholder="Ваше имя" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="revProject" placeholder="Какой сайт заказывали? (например: Лендинг для услуг)">
+                </div>
+                <div class="input-group">
+                    <select id="revRating">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 из 5 — Отлично)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 из 5 — Хорошо)</option>
+                        <option value="3">⭐⭐⭐ (3 из 5 — Нормально)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <textarea id="revText" rows="4" placeholder="Напишите пару слов о работе..." required></textarea>
+                </div>
+                <button type="submit" class="btn-main">Опубликовать отзыв</button>
+            </form>
+            <div id="revMessage" class="message"></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 TypeWeb. Все права защищены.</p>
+    </footer>
+
+    <script>
+        async function loadReviews() {
+            const container = document.getElementById('reviewsList');
+            try {
+                const res = await fetch('/api/reviews');
+                const reviews = await res.json();
+
+                if (reviews.length === 0) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; background: rgba(30, 41, 59, 0.3); padding: 40px; border-radius: 20px; border: 1px dashed rgba(255,255,255,0.1);">
+                            <p style="font-size: 18px; color: #cbd5e1; margin-bottom: 10px;">Пока здесь нет ни одного отзыва — станьте первым!</p>
+                            <p style="color: #94a3b8; font-size: 14px;">Закажите сайт по стартовой цене от 300 ₽ и поделитесь впечатлением после сдачи проекта.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = reviews.map(r => `
+                    <div class="review-card">
+                        <div>
+                            <div class="review-header">
+                                <span class="review-author">${escapeHtml(r.name)}</span>
+                                <span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                            </div>
+                            <div class="review-project">${escapeHtml(r.project)}</div>
+                            <p class="review-text">${escapeHtml(r.text)}</p>
+                        </div>
+                        <div class="review-date">Подтвержденный заказ • ${r.date}</div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p style="color: #f87171;">Не удалось загрузить отзывы.</p>';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById('revMessage');
+            msgEl.textContent = 'Проверка кода...';
+            msgEl.className = 'message';
+
+            const payload = {
+                code: document.getElementById('revCode').value,
+                name: document.getElementById('revName').value,
+                project: document.getElementById('revProject').value,
+                rating: document.getElementById('revRating').value,
+                text: document.getElementById('revText').value
+            };
+
+            try {
+                const res = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    msgEl.textContent = result.message;
+                    msgEl.className = 'message success';
+                    document.getElementById('reviewForm').reset();
+                    loadReviews();
+                } else {
+                    msgEl.textContent = result.error || 'Ошибка при отправке';
+                    msgEl.className = 'message error';
+                }
+            } catch {
+                msgEl.textContent = 'Ошибка соединения с сервером';
+                msgEl.className = 'message error';
+            }
+        });
+
+        loadReviews();
+    </script>
+</body>
+</html>
