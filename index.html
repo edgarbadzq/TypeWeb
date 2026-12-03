@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TypeWeb — Создание сайтов</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Подключаем reCAPTCHA v3 -->
-    <script src="https://www.google.com/recaptcha/api.js?render=ВАШ_КЛЮЧ_САЙТА"></script>
 </head>
 <body>
     <header>
@@ -30,21 +28,9 @@
     <section id="services" class="services">
         <h2>Наши <span class="gradient-text">услуги</span></h2>
         <div class="service-grid">
-            <div class="service-card">
-                <div class="icon">🎯</div>
-                <h3>Лендинг</h3>
-                <p>Одностраничный сайт для продажи товаров или услуг.</p>
-            </div>
-            <div class="service-card">
-                <div class="icon">🏢</div>
-                <h3>Корпоративный сайт</h3>
-                <p>Многостраничный сайт для вашей компании.</p>
-            </div>
-            <div class="service-card">
-                <div class="icon">🛒</div>
-                <h3>Интернет-магазин</h3>
-                <p>Полноценный магазин с корзиной и оплатой.</p>
-            </div>
+            <div class="service-card"><div class="icon">🎯</div><h3>Лендинг</h3><p>Одностраничный сайт для продажи товаров или услуг.</p></div>
+            <div class="service-card"><div class="icon">🏢</div><h3>Корпоративный сайт</h3><p>Многостраничный сайт для вашей компании.</p></div>
+            <div class="service-card"><div class="icon">🛒</div><h3>Интернет-магазин</h3><p>Полноценный магазин с корзиной и оплатой.</p></div>
         </div>
     </section>
 
@@ -53,10 +39,7 @@
             <h2>Оставить <span class="gradient-text">заявку</span></h2>
             <p class="subtitle">Заполните форму, и мы свяжемся с вами в течение 15 минут.</p>
             
-           <form id="orderForm" action="https://formspree.io/f/xljnreya" method="POST">
-                <!-- Скрытое поле для токена капчи -->
-                <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
-                
+            <form id="orderForm" action="https://formspree.io/f/xljnreya" method="POST">
                 <div class="input-group">
                     <input type="text" name="name" placeholder="Ваше имя" required>
                 </div>
@@ -77,29 +60,19 @@
     </footer>
 
     <script>
-        const RECAPTCHA_SITE_KEY = 'ВАШ_КЛЮЧ_САЙТА'; // Вставьте сюда ключ сайта из Google
-
         document.getElementById('orderForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const form = e.target;
             const messageDiv = document.getElementById('message');
-            
-            messageDiv.textContent = '⏳ Проверка...';
-            messageDiv.className = 'message';
+            const data = new FormData(form);
 
             try {
-                // Получаем токен от Google reCAPTCHA v3
-                const token = await grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'submit' });
-                document.getElementById('g-recaptcha-response').value = token;
-
-                // Отправляем форму в Formspree
-                const data = new FormData(form);
                 const response = await fetch(form.action, {
                     method: 'POST',
                     body: data,
                     headers: { 'Accept': 'application/json' }
                 });
-
+                
                 if (response.ok) {
                     messageDiv.textContent = '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
                     messageDiv.className = 'message success';
