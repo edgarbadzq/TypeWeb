@@ -10,13 +10,14 @@ const port = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'typeweb2026';
 const ADMIN_PATH = '/admin-f438de4893-ss3'; // Секретный путь
 
-// Middleware
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        "form-action": ["'self'", "https://formspree.io"], // Разрешаем Formspree
+        "default-src": ["'self'"],
+        "connect-src": ["'self'", "https://formspree.io"], // Разрешаем fetch к Formspree
+        "form-action": ["'self'", "https://formspree.io"], // Разрешаем отправку формы
         "script-src": ["'self'", "'unsafe-inline'"], // Разрешаем встроенные скрипты
       },
     },
