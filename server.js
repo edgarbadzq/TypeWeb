@@ -12,15 +12,10 @@ app.use(
         contentSecurityPolicy: {
             directives: {
                 ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-                // Разрешаем скрипты с Google (для капчи)
                 "script-src": ["'self'", "'unsafe-inline'", "https://www.google.com", "https://www.gstatic.com"],
-                // Разрешаем iframe с Google (для капчи)
                 "frame-src": ["'self'", "https://www.google.com"],
-                // Разрешаем подключения к Formspree и Google
                 "connect-src": ["'self'", "https://formspree.io", "https://www.google.com"],
-                // Разрешаем отправку формы на Formspree
                 "form-action": ["'self'", "https://formspree.io"],
-                // Разрешаем изображения с Google (для логотипа капчи)
                 "img-src": ["'self'", "data:", "https://www.gstatic.com"],
             },
         },
